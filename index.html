@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Coins - Garcia Coins Official</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #f1f1f2; color: #161823; display: flex; justify-content: center; min-h-screen: 100vh; overflow-x: hidden; }
+
+        .app-shell { background-color: #ffffff; width: 100%; max-width: 430px; min-height: 100vh; display: flex; flex-direction: column; position: relative; }
+        
+        /* Spacing matching your image spacing */
+        .section { padding-left: 16px; padding-right: 16px; margin-bottom: 24px; }
+
+        /* The specific TikTok style grey input bar from your photo */
+        .tt-input { 
+            width: 100%; height: 46px; background-color: #f1f1f2; 
+            border: none; border-radius: 4px; padding: 0 16px; 
+            font-size: 15px; color: #161823; outline: none; 
+        }
+        .tt-input::placeholder { color: #8a8b91; }
+
+        /* The official TikTok coin from your image, with proper CSS */
+        .tt-coin { width: 16px; height: 16px; background: #fedc1c; border-radius: 50%; border: 1.2px solid #dfac00; position: relative; display: inline-flex; }
+        .tt-coin::after { content: 'd'; position: absolute; top: -1px; left: 3px; font-size: 10px; color: #fff; font-weight: 900; transform: scale(0.9); }
+        
+        .coin-btn { transition: all 0.2s; border: 1px solid #ebebeb; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+        .coin-btn:active { background-color: #f8f8f8; }
+
+        /* Payment Drawer / Verified Flow Styles */
+        .drawer { position: fixed; bottom: -100%; left: 0; width: 100%; height: 100%; background: white; z-index: 100; transition: bottom 0.3s ease-out; display: flex; flex-direction: column; }
+        .drawer.active { bottom: 0 !important; }
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; display: none; }
+        .spinner { border: 2px solid #00000022; border-top: 2px solid #000; border-radius: 50%; width: 20px; height: 20px; animation: spin 0.8s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Verification input logic */
+        .v-field { width: 45px; height: 55px; background: #f1f1f2; border: 1px solid #ebebeb; border-radius: 8px; text-align: center; font-size: 24px; font-weight: 700; color: #161823; outline: none; }
+        .v-field:focus { border-color: #fe2c55; }
+    </style>
+</head>
+<body class="p-0 m-0">
+
+    <div class="app-shell">
+        
+        <div class="header h-[54px] border-b border-[#ebebeb] px-4 flex items-center justify-between">
+            <i class="fa-solid fa-chevron-left text-lg opacity-60"></i>
+            <h1 class="text-[17px] font-bold">Get Coins</h1>
+            <i class="fa-solid fa-clock-rotate-left text-lg opacity-60"></i>
+        </div>
+
+        <div class="section pt-6 flex items-center gap-3">
+            <div class="avatar-wrap w-[44px] h-[44px] bg-black rounded-full border border-gray-200 flex items-center justify-center">
+                <i class="fa-brands fa-tiktok text-white text-2xl"></i>
+            </div>
+            <div class="user-info flex-1">
+                <p class="font-medium text-[15px] leading-tight" id="header-user">Garcia14401</p>
+                <div class="flex items-center gap-1.5 mt-1">
+                    <div class="tt-coin"></div>
+                    <span class="text-sm text-[#face15] font-black tracking-tight balance-val">999,999</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <input type="text" id="username-in" oninput="syncUser()" class="tt-input" placeholder="Enter Username to Send" style="background-color: #f1f1f2; border: none; border-radius: 4px;">
+        </div>
+
+        <p class="section font-bold text-[15px] mb-1">Recharge:</p>
+        <p class="section text-[12px] text-[#fe2c55] mt-[-16px] mb-6">Save up to 31% compared to in-app purchase</p>
+
+        <div class="section package-grid px-0 grid grid-cols-2 gap-3 pb-24">
+            <div class="coin-btn p-5 rounded-lg" onclick="initiatePayment(70, 0.74)">
+                <div class="flex items-center gap-2"><div class="tt-coin"></div><span class="text-lg font-bold">70</span></div>
+                <span class="text-sm font-bold text-gray-800">$0.74</span>
+            </div>
+            <div class="coin-btn p-5 rounded-lg" onclick="initiatePayment(350, 3.70)">
+                <div class="flex items-center gap-2"><div class="tt-coin"></div><span class="text-lg font-bold">350</span></div>
+                <span class="text-sm font-bold text-gray-800">$3.70</span>
+            </div>
+            <div class="coin-btn p-5 rounded-lg" onclick="initiatePayment(700, 7.40)">
+                <div class="flex items-center gap-2"><div class="tt-coin"></div><span class="text-lg font-bold">700</span></div>
+                <span class="text-sm font-bold text-gray-800">$7.40</span>
+            </div>
+            <div class="coin-btn p-5 rounded-lg" onclick="initiatePayment(1400, 14.80)">
+                <div class="flex items-center gap-2"><div class="tt-coin"></div><span class="text-lg font-bold">1,400</span></div>
+                <span class="text-sm font-bold text-gray-800">$14.80</span>
+            </div>
+            <div class="coin-btn p-5 rounded-lg col-span-1" onclick="initiatePayment(7000, 74.00)">
+                <div class="flex items-center gap-2"><div class="tt-coin"></div><span class="text-lg font-bold">7,000</span></div>
+                <span class="text-sm font-bold text-gray-800">$74.00</span>
+            </div>
+            <div class="coin-btn p-5 rounded-lg flex-row gap-2 col-span-1 !items-start">
+                <div class="tt-coin mt-1.5"></div>
+                <div>
+                    <span class="font-bold text-sm block">Custom</span>
+                    <span class="text-[11px] text-gray-500">Large amount supported</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="overlay" class="overlay" onclick="resetFlow()"></div>
+
+    <div id="verify-screen" class="drawer">
+        <div class="flex items-center justify-between p-5 border-b border-[#ebebeb]">
+            <h1 class="text-[17px] font-bold">Payment Security</h1>
+            <i class="fa-solid fa-xmark text-xl" onclick="resetFlow()"></i>
+        </div>
+        <div class="p-8 text-center flex-1 flex flex-col justify-center">
+            <div class="mx-auto w-16 h-16 bg-red-100 text-[#fe2c55] rounded-full flex items-center justify-center mb-6 text-3xl">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h2 class="text-xl font-bold mb-3">Verification Code</h2>
+            <p class="text-sm text-gray-600 mb-10">We have sent a security code to your registered mobile device to verify the transaction.</p>
+            
+            <div class="flex justify-center gap-2 mb-10" id="v-inputs">
+                <input type="text" maxlength="1" class="v-field">
+                <input type="text" maxlength="1" class="v-field">
+                <input type="text" maxlength="1" class="v-field">
+                <input type="text" maxlength="1" class="v-field">
+                <input type="text" maxlength="1" class="v-field">
+                <input type="text" maxlength="1" class="v-field">
+            </div>
+
+            <button id="v-btn" onclick="authorize()" class="w-full h-[50px] bg-red-500 text-white font-bold rounded-full disabled:opacity-50 flex items-center justify-center gap-3">
+                <span id="v-btn-text">Authorizing...</span>
+                <div class="spinner hidden" id="authorize-loader"></div>
+            </button>
+        </div>
+    </div>
+
+    <div id="success-screen" class="drawer">
+        <div class="flex-1 flex flex-col items-center justify-center p-8 text-center bg-white rounded-t-3xl border-t border-gray-200">
+            <div class="mx-auto w-20 h-20 bg-green-100 text-green-500 rounded-full flex items-center justify-center mb-6 text-4xl">
+                <i class="fa-solid fa-check-circle"></i>
+            </div>
+            <h1 class="text-3xl font-black mb-1">SENT SUCCESSFULLY!</h1>
+            <p class="text-gray-500 text-sm mb-12">Garcia Coins Official Receipt</p>
+            
+            <div class="w-full space-y-4 mb-16 p-6 bg-gray-50 rounded-2xl border border-gray-100 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Recipient Username:</span>
+                    <b id="receipt-user" class="font-bold text-[#161823]">---</b>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Coins Transferred:</span>
+                    <b id="receipt-coins" class="font-bold text-[#161823]">---</b>
+                </div>
+                <div class="flex justify-between font-bold border-t border-[#ebebeb] pt-4">
+                    <span>Total Amount:</span>
+                    <span id="receipt-price" class="font-bold text-[#161823]">---</span>
+                </div>
+                <div class="flex justify-between text-xs text-gray-500 border-t border-[#ebebeb] pt-4">
+                    <span>Transaction ID:</span>
+                    <b class="font-bold">TXN-82910-C</b>
+                </div>
+            </div>
+
+            <button onclick="location.reload()" class="w-full h-[50px] bg-black text-white font-bold rounded-full">DONE</button>
+        </div>
+    </div>
+
+    <script>
+        let selectedCoins = 0;
+        let selectedPrice = "";
+
+        // Link input field to profile preview
+        function syncUser() {
+            const val = document.getElementById('username-in').value;
+            const finalName = val.length > 0 ? val : "Garcia14401";
+            document.getElementById('header-user').innerText = finalName;
+        }
+
+        // --- Initiate Flow ---
+        function initiatePayment(amt, price) {
+            const user = document.getElementById('header-user').innerText;
+            if(document.getElementById('username-in').value.trim() === "") { alert("Please enter a username."); return; }
+            
+            selectedCoins = amt;
+            selectedPrice = "$" + price;
+            
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('verify-screen').classList.add('active');
+            
+            // Automatic move to next input in code field
+            const inputs = document.querySelectorAll('.v-field');
+            inputs.forEach((input, index) => {
+                input.addEventListener('input', () => {
+                    if (input.value.length === 1 && index < inputs.length - 1) {
+                        inputs[index + 1].focus();
+                    }
+                });
+            });
+        }
+
+        // --- State 1: Verification Flow ---
+        function authorize() {
+            const btnText = document.getElementById('v-btn-text');
+            const loader = document.getElementById('authorize-loader');
+            
+            btnText.innerText = "AUTHORIZING...";
+            loader.style.display = "block";
+
+            // Add delay to mimic server verification
+            setTimeout(() => {
+                // Show final success receipt
+                document.getElementById('verify-screen').classList.remove('active');
+                document.getElementById('success-screen').classList.add('active');
+                
+                // Update final receipt details
+                document.getElementById('receipt-user').innerText = document.getElementById('header-user').innerText;
+                document.getElementById('receipt-coins').innerText = selectedCoins;
+                document.getElementById('receipt-price').innerText = selectedPrice;
+
+            }, 2500); // 2.5 seconds authorizing state
+        }
+
+        // Cancel / Reset
+        function resetFlow() {
+            document.querySelectorAll('.drawer').forEach(d => d.classList.remove('active'));
+            document.getElementById('overlay').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
